@@ -8,3 +8,7 @@ venv/
 .streamlit/secrets.toml
 # Ignore future untracked runtime exports; already tracked data.csv remains tracked.
 data.csv
+
+runtime/
+*.sqlite3
+*.sqlite3-*

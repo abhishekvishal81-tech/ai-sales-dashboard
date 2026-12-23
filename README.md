@@ -1,47 +1,62 @@
 # AI Sales Dashboard
 
-A lightweight **Python and Streamlit lead-scoring prototype** for sales and business analytics, with CSV-backed reporting that can be opened in Excel.
+**Sales operations | Lead qualification | Business analytics**
 
-## What it demonstrates
+A local Streamlit prototype that helps a salesperson prioritize leads and monitor the pipeline. The scoring rules are transparent and deterministic; this is not a trained AI model.
 
-- Capture lead information: customer name, product interest, budget and urgency.
-- Apply transparent scoring rules to classify opportunities as Hot, Warm or Cold.
-- Save submitted records to a local CSV.
-- Explore lead distribution using a simple dashboard bar chart.
+```mermaid
+flowchart LR
+ A[Lead capture] --> B[Validate]
+ B --> C[Score: budget + urgency + interest]
+ C --> D[Hot / Warm / Cold]
+ D --> E[Local SQLite]
+ E --> F[Dashboard & CSV export]
+```
 
-The scoring is deterministic and rule-based, not a trained AI model.
+## Working features
+
+- Two isolated workspaces: fictional demo records versus local private leads.
+- Validated lead entry, transparent scores, automatic Hot/Warm/Cold classification.
+- Pipeline dashboard with lead counts, stated budgets, average score, and status chart.
+- Filter by status or search for name/product, then download an Excel-readable CSV.
+- CSV spreadsheet formula-injection protection for user-entered text.
 
 ## Scoring rules
 
 | Factor | Points |
 | --- | ---: |
-| Budget above 50,000 | 30 |
-| Budget above 20,000 and up to 50,000 | 20 |
-| High urgency | 40 |
-| Medium urgency | 20 |
+| Budget above INR 50,000 | 30 |
+| Budget above INR 20,000 and up to 50,000 | 20 |
+| High / medium urgency | 40 / 20 |
 | Product interest provided | 20 |
 
-A score of 80 or higher is Hot; a score of 50–79 is Warm; scores below 50 are Cold.
+Hot: 80–90; Warm: 50–79; Cold: below 50. Total stated budget is **not** realized revenue.
 
-## Try it locally using fictional records
-
-Install Python, then create a clean demo folder and copy only `app.py` into that folder. From that folder, install the dependencies and initialise a synthetic CSV with the expected column headers before submitting any records:
+## Run locally
 
 ```bash
-python -m pip install streamlit pandas
-python -c "import csv; csv.writer(open('data.csv','x',newline='')).writerow(['Time','Name','Product','Budget','Urgency','Score','Status'])"
-python -m streamlit run app.py
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-The CSV command refuses to overwrite an existing file. The historical CSV already tracked in this repository lacks headers; using it directly may prevent the existing dashboard chart from rendering as expected. Keep the original file unchanged and use a new local demo file.
+Use **Demo workspace** for a demonstration: four fictional leads appear automatically. Select **Private leads** for a separate local database. The original tracked `data.csv` is a historical example; it is preserved but never used by the rebuilt app. New SQLite files are stored under ignored `runtime/`; do not publish them or use real customer details in screenshots.
 
-## Repository structure
+## Verification
 
-- [app.py](app.py) — input form, scoring, CSV persistence and reporting
-- `data.csv` — historical example output, not a production dataset
+```bash
+python -m unittest test_lead_model test_dashboard -v
+```
 
-## Status and data handling
+Verified 23 December 2026 using Python 3.12, Streamlit 1.68.0 and pandas 3.1.2 on Windows: three tests passed, including score boundaries, invalid budgets, database isolation, duplicate demo-seed prevention, spreadsheet-safe export, actual Streamlit submission, and empty-form validation. Live browser demo loaded all four fictional records with two Hot leads.
 
-This project is an early prototype and has no production CRM, machine-learning model, or verified live integrations. Use fictitious customer information in demonstrations. Do not commit real customer records, billing data or credentials.
+## Project files
 
-**Potential next steps:** input validation, separate storage from application code, reliable CSV initialisation, unit tests and live CRM integration.
+- `app.py`: interactive Streamlit dashboard
+- `lead_model.py`: scoring, validation, persistence and export
+- `test_lead_model.py`, `test_dashboard.py`: automated checks
+- `requirements.txt`: runtime dependencies
+- `data.csv`: unchanged historical example
+
+**Limitations:** single-device prototype without login, CRM integration, ML scoring or multi-user access controls. Not intended for production customer data. Roadmap: authenticated accounts, CRM webhook mapping and human-reviewed AI assistance.
+
+**Portfolio:** Abhishek Vishal • MBA (AI for Business Strategy) • [GitHub profile](https://github.com/abhishekvishal81-tech)
